@@ -9,6 +9,7 @@ export default function SignupScreen({ navigation }) {
   const { signup } = useContext(AuthContext);
   const [loading, setLoading] = useState(false);
   const [form, setForm] = useState({ firstName: "", lastName: "", email: "", password: "" });
+  const [showPass, setShowPass] = useState(false);
 
   const update = (key, val) => setForm({ ...form, [key]: val });
 
@@ -17,63 +18,105 @@ export default function SignupScreen({ navigation }) {
     try {
       await signup(form);
       navigation.navigate("Login");
-    } catch { alert("Signup failed. Try again."); }
-    finally { setLoading(false); }
+    } catch {
+      alert("Signup failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
-
-  const Field = ({ label, icon, field, ...props }) => (
-    <View style={styles.inputGroup}>
-      <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputWrapper}>
-        <Text style={styles.icon}>{icon}</Text>
-        <TextInput style={styles.input} placeholderTextColor="#64748b"
-          onChangeText={(v) => update(field, v)} value={form[field]} {...props} />
-      </View>
-    </View>
-  );
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+
+        {/* Header */}
         <View style={styles.header}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoIcon}>🩺</Text>
+          <View style={styles.logoMark}>
+            <Text style={styles.logoLetter}>B</Text>
           </View>
           <Text style={styles.appName}>BookMySlot</Text>
           <Text style={styles.tagline}>Create your account</Text>
         </View>
 
+        {/* Card */}
         <View style={styles.card}>
           <Text style={styles.title}>Get started</Text>
           <Text style={styles.subtitle}>Fill in your details below</Text>
 
-          <View style={styles.row}>
+          {/* Name row */}
+          <View style={styles.nameRow}>
             <View style={[styles.inputGroup, { flex: 1, marginRight: 8 }]}>
               <Text style={styles.label}>First Name</Text>
               <View style={styles.inputWrapper}>
-                <TextInput style={styles.input} placeholder="John" placeholderTextColor="#64748b"
-                  onChangeText={(v) => update("firstName", v)} value={form.firstName} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="John"
+                  placeholderTextColor="#334155"
+                  onChangeText={(v) => update("firstName", v)}
+                  value={form.firstName}
+                />
               </View>
             </View>
             <View style={[styles.inputGroup, { flex: 1, marginLeft: 8 }]}>
               <Text style={styles.label}>Last Name</Text>
               <View style={styles.inputWrapper}>
-                <TextInput style={styles.input} placeholder="Doe" placeholderTextColor="#64748b"
-                  onChangeText={(v) => update("lastName", v)} value={form.lastName} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Doe"
+                  placeholderTextColor="#334155"
+                  onChangeText={(v) => update("lastName", v)}
+                  value={form.lastName}
+                />
               </View>
             </View>
           </View>
 
-          <Field label="Email" icon="✉️" field="email" placeholder="you@example.com"
-            keyboardType="email-address" autoCapitalize="none" />
-          <Field label="Password" icon="🔒" field="password" placeholder="Create password"
-            secureTextEntry={true} />
+          {/* Email */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Email Address</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="you@example.com"
+                placeholderTextColor="#334155"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                onChangeText={(v) => update("email", v)}
+                value={form.email}
+              />
+            </View>
+          </View>
 
-          <TouchableOpacity style={[styles.button, loading && { opacity: 0.6 }]}
-            onPress={handleSignup} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>Create Account →</Text>}
+          {/* Password */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.label}>Password</Text>
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                placeholder="Create a password"
+                placeholderTextColor="#334155"
+                secureTextEntry={!showPass}
+                onChangeText={(v) => update("password", v)}
+                value={form.password}
+              />
+              <TouchableOpacity onPress={() => setShowPass(!showPass)} style={styles.toggleBtn}>
+                <Text style={styles.toggleText}>{showPass ? "Hide" : "Show"}</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* Submit */}
+          <TouchableOpacity
+            style={[styles.button, loading && { opacity: 0.6 }]}
+            onPress={handleSignup}
+            disabled={loading}
+          >
+            {loading
+              ? <ActivityIndicator color="#fff" />
+              : <Text style={styles.buttonText}>Create Account</Text>}
           </TouchableOpacity>
 
+          {/* Footer */}
           <View style={styles.footerRow}>
             <Text style={styles.footerText}>Already have an account? </Text>
             <TouchableOpacity onPress={() => navigation.navigate("Login")}>
@@ -81,31 +124,66 @@ export default function SignupScreen({ navigation }) {
             </TouchableOpacity>
           </View>
         </View>
+
+        {/* Terms note */}
+        <Text style={styles.termsText}>
+          By creating an account you agree to our Terms of Service and Privacy Policy.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0f172a" },
-  scroll: { paddingHorizontal: 24, paddingVertical: 48 },
-  header: { alignItems: "center", marginBottom: 32 },
-  logoCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: "#1d4ed8", alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  logoIcon: { fontSize: 34 },
-  appName: { fontSize: 28, fontWeight: "800", color: "#f8fafc", letterSpacing: 0.5 },
-  tagline: { fontSize: 13, color: "#64748b", marginTop: 4 },
-  card: { backgroundColor: "#1e293b", borderRadius: 24, padding: 28, shadowColor: "#000", shadowOpacity: 0.4, shadowRadius: 20, elevation: 12 },
-  title: { fontSize: 22, fontWeight: "700", color: "#f1f5f9", marginBottom: 4 },
-  subtitle: { fontSize: 13, color: "#64748b", marginBottom: 24 },
-  row: { flexDirection: "row" },
-  inputGroup: { marginBottom: 16 },
-  label: { fontSize: 12, fontWeight: "600", color: "#94a3b8", marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.8 },
-  inputWrapper: { flexDirection: "row", alignItems: "center", backgroundColor: "#0f172a", borderRadius: 12, borderWidth: 1, borderColor: "#334155", paddingHorizontal: 12 },
-  icon: { fontSize: 16, marginRight: 8 },
-  input: { flex: 1, height: 50, color: "#f1f5f9", fontSize: 15 },
-  button: { backgroundColor: "#2563eb", borderRadius: 14, height: 52, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  buttonText: { color: "#fff", fontSize: 16, fontWeight: "700", letterSpacing: 0.5 },
-  footerRow: { flexDirection: "row", justifyContent: "center", marginTop: 20 },
-  footerText: { color: "#64748b", fontSize: 14 },
-  link: { color: "#60a5fa", fontSize: 14, fontWeight: "700" },
+  container: { flex: 1, backgroundColor: "#080e1a" },
+  scroll: { paddingHorizontal: 24, paddingTop: 52, paddingBottom: 40 },
+
+  header: { alignItems: "center", marginBottom: 36 },
+  logoMark: {
+    width: 64, height: 64, borderRadius: 20,
+    backgroundColor: "#0c2a4a", borderWidth: 1.5, borderColor: "#38bdf8",
+    alignItems: "center", justifyContent: "center", marginBottom: 14,
+  },
+  logoLetter: { fontSize: 30, fontWeight: "900", color: "#38bdf8", letterSpacing: -1 },
+  appName: { fontSize: 26, fontWeight: "800", color: "#e2e8f0", letterSpacing: -0.5 },
+  tagline: { fontSize: 12, color: "#475569", marginTop: 5, letterSpacing: 0.3 },
+
+  card: {
+    backgroundColor: "#0d1625", borderRadius: 24, padding: 28,
+    borderWidth: 1, borderColor: "#1a2e4a",
+    shadowColor: "#000", shadowOpacity: 0.5, shadowRadius: 24, elevation: 16,
+  },
+  title: { fontSize: 20, fontWeight: "800", color: "#e2e8f0", marginBottom: 4, letterSpacing: -0.3 },
+  subtitle: { fontSize: 13, color: "#475569", marginBottom: 24, letterSpacing: 0.2 },
+
+  nameRow: { flexDirection: "row" },
+  inputGroup: { marginBottom: 18 },
+  label: {
+    fontSize: 11, fontWeight: "700", color: "#475569",
+    marginBottom: 8, textTransform: "uppercase", letterSpacing: 1,
+  },
+  inputWrapper: {
+    flexDirection: "row", alignItems: "center",
+    backgroundColor: "#080e1a", borderRadius: 12,
+    borderWidth: 1, borderColor: "#1a2e4a", paddingHorizontal: 14,
+  },
+  input: { flex: 1, height: 50, color: "#cbd5e1", fontSize: 14 },
+  toggleBtn: { paddingVertical: 6, paddingLeft: 8 },
+  toggleText: { color: "#38bdf8", fontSize: 12, fontWeight: "700" },
+
+  button: {
+    backgroundColor: "#0369a1", borderRadius: 14, height: 52,
+    alignItems: "center", justifyContent: "center", marginTop: 4,
+    borderWidth: 1, borderColor: "#38bdf8",
+  },
+  buttonText: { color: "#fff", fontSize: 15, fontWeight: "800", letterSpacing: 0.5 },
+
+  footerRow: { flexDirection: "row", justifyContent: "center", marginTop: 22 },
+  footerText: { color: "#475569", fontSize: 13 },
+  link: { color: "#38bdf8", fontSize: 13, fontWeight: "700" },
+
+  termsText: {
+    textAlign: "center", color: "#334155",
+    fontSize: 11, marginTop: 20, lineHeight: 17, letterSpacing: 0.2,
+  },
 });
